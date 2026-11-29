@@ -172,17 +172,19 @@ const boxTop = {
 async function getView() {
   const keyword = document.getElementById("q").value.trim().toLowerCase();
   const TMDBMovies = await searchTMDB(keyword);
-  console.log("데이터", TMDBMovies);
 
   const key = document.getElementById("sort").value;
   const radioValue = document.querySelector('input[name="type"]:checked').value;
   const found = [
-    ...movies,
+    ...movies.filter((m) => {
+      if (keyword) return m.title.toLowerCase().includes(keyword);
+      else return true;
+    }),
     ...TMDBMovies.map((r) => {
       return {
         id: r.id,
         title: r.title,
-        year: Number(r.release_date.slice(0, 4)),
+        year: r.release_date.slice(0, 4),
         date: r.release_date,
         rating: Math.round(r.vote_average * 10) / 10,
         poster: r.poster_path,
