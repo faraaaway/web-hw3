@@ -186,7 +186,7 @@ async function getView() {
         title: r.title,
         year: r.release_date.slice(0, 4),
         date: r.release_date,
-        rating: Math.round(r.vote_average * 10) / 10,
+        rating: r.vote_average.toFixed(2),
         poster: r.poster_path,
         overview: r.overview,
         type: "tmdb",
@@ -218,15 +218,19 @@ async function searchTMDB(keyword) {
   return data.results.slice(0, 5);
 }
 
-function openDetail(title) {
-  const found = movies.find((m) => m.title === title);
+async function openDetail(title) {
+  const found = (await getView()).find((m) => m.title === title);
   if (!found) return;
 
   const dialog = document.getElementById("detail");
   const detailBody = document.getElementById("detailBody");
   const closeDetail = document.getElementById("closeDetail");
 
-  detailBody.innerHTML = `<img class="poster" src="${posterUrl(found.poster, "w342")}" alt="${found.title} 포스터">`;
+  detailBody.innerHTML = `<div>
+  <img class="poster" src="${posterUrl(found.poster, "w342")}" alt="${found.title} 포스터"> 
+  <p>개봉일 ${found.date}, 평점:${found.rating}</p>
+  <div>${found.overview.slice(0, 30)}...</div>
+  </div>`;
 
   closeDetail.addEventListener("click", (e) => {
     dialog.close(); // 닫기 : Esc 키를 눌러도 닫힙니다
